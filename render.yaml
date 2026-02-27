@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: wildsquare-eii
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GEE_SERVICE_ACCOUNT_JSON
+        sync: false  # Set manually in Render dashboard (paste the JSON)
+      - key: GEE_PROJECT_ID
+        value: windy-access-488711-a6
+    healthCheckPath: /health
+    autoDeploy: true
