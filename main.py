@@ -38,10 +38,15 @@ def init_gee():
 
     # Try service account credentials from environment variable first
     gee_creds_json = os.environ.get("GEE_SERVICE_ACCOUNT_JSON")
-    gee_project = os.environ.get("GEE_PROJECT_ID", "windy-access-488711-a6")
+    gee_project = os.environ.get("GEE_PROJECT_ID", "gee-wildsquare")
 
     if gee_creds_json:
-        creds_dict = json.loads(gee_creds_json)
+        # Try JSON first, then base64-encoded JSON (Render mangles \n in env vars)
+        try:
+            creds_dict = json.loads(gee_creds_json)
+        except json.JSONDecodeError:
+            import base64
+            creds_dict = json.loads(base64.b64decode(gee_creds_json))
         # Write to temp file (ee requires a file path)
         import tempfile
         with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
